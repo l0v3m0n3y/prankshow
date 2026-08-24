@@ -34,108 +34,61 @@ public class Prankshow{
         ]
 
     }
-
-    public func getPost(postId: Int) async throws -> Any {
-        let urlString = "\(api)/post/get?id=\(postId)"
-        guard let url = URL(string: urlString) else {
+    
+    private func fetchJSON(from urlString: String,method: HTTPMethod = .get,body: Data? = nil,queryParameters: [String: String]? = nil) async throws -> Any {
+        var urlComponents = URLComponents(string: urlString)
+        if let queryParameters = queryParameters {
+            urlComponents?.queryItems = queryParameters.map { URLQueryItem(name: $0.key, value: $0.value) }
+        }
+        guard let url = urlComponents?.url else {
             throw NSError(domain: "Invalid URL", code: -1)
         }
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
+        request.httpMethod = method.rawValue
         request.allHTTPHeaderFields = headers
+        if let body = body {
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
         let (data, _) = try await URLSession.shared.data(for: request)
         return try JSONSerialization.jsonObject(with: data)
+    }
+
+    public func getPost(postId: Int) async throws -> Any {
+        try await fetchJSON(from: "\(api)/post/get?id=\(postId)")
     }
 
     public func getPostList(page: Int) async throws -> Any {
-        let urlString = "\(api)/posts/get?page=\(page)"
-        guard let url = URL(string: urlString) else {
-            throw NSError(domain: "Invalid URL", code: -1)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.allHTTPHeaderFields = headers
-        let (data, _) = try await URLSession.shared.data(for: request)
-        return try JSONSerialization.jsonObject(with: data)
+        try await fetchJSON(from: "\(api)/posts/get?page=\(page)")
     }
 
-    public func searchPrank(query: String) async throws -> Any {
-        guard var components = URLComponents(string: "\(api)/banda/pranks") else {
-            throw URLError(.badURL)
-        }
-        components.queryItems = [
-            URLQueryItem(name: "type", value: "search"),
-            URLQueryItem(name: "query", value: query),
-            URLQueryItem(name: "by", value: "name")
+    public func searchPrank(query: String) async throws -> Any {=
+        let parameters: [String: String] = [
+            "type": "search",
+            "query": query,
+            "by": "name"
         ]
-        guard let url = components.url else {
-            throw URLError(.badURL)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.allHTTPHeaderFields = headers
-        let (data, _) = try await URLSession.shared.data(for: request)
-        return try JSONSerialization.jsonObject(with: data)
+        try await fetchJSON(from: "\(api)/banda/pranks",queryParameters: parameters)
     }
 
     public func getPrankList(page: Int) async throws -> Any {
-        let urlString = "\(api)/banda/pranks?page=\(page)"
-        guard let url = URL(string: urlString) else {
-            throw NSError(domain: "Invalid URL", code: -1)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.allHTTPHeaderFields = headers
-        let (data, _) = try await URLSession.shared.data(for: request)
-        return try JSONSerialization.jsonObject(with: data)
+        try await fetchJSON(from: "\(api)/banda/pranks?page=\(page)")
     }
 
     public func getFilters() async throws -> Any {
-        let urlString = "\(api)/filters"
-        guard let url = URL(string: urlString) else {
-            throw NSError(domain: "Invalid URL", code: -1)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.allHTTPHeaderFields = headers
-        let (data, _) = try await URLSession.shared.data(for: request)
-        return try JSONSerialization.jsonObject(with: data)
+        try await fetchJSON(from: "\(api)/filters")
     }
 
 
     public func loadData() async throws -> Any {
-        let urlString = "\(api)/load_data"
-        guard let url = URL(string: urlString) else {
-            throw NSError(domain: "Invalid URL", code: -1)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.allHTTPHeaderFields = headers
-        let (data, _) = try await URLSession.shared.data(for: request)
-        return try JSONSerialization.jsonObject(with: data)
+        try await fetchJSON(from: "\(api)/load_data")
     }
 
     public func loadMainData() async throws -> Any {
-        let urlString = "\(api)/loadData/main"
-        guard let url = URL(string: urlString) else {
-            throw NSError(domain: "Invalid URL", code: -1)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.allHTTPHeaderFields = headers
-        let (data, _) = try await URLSession.shared.data(for: request)
-        return try JSONSerialization.jsonObject(with: data)
+        try await fetchJSON(from: "\(api)/loadData/main")
     }
 
     public func getPrankLink(prankId: Int) async throws -> Any {
-        let urlString = "\(api)/pranks/getLink?id=\(prankId)"
-        guard let url = URL(string: urlString) else {
-            throw NSError(domain: "Invalid URL", code: -1)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.allHTTPHeaderFields = headers
-        let (data, _) = try await URLSession.shared.data(for: request)
-        return try JSONSerialization.jsonObject(with: data)
+        try await fetchJSON(from: "\(api)/pranks/getLink?id=\(prankId)")
     }
 }
