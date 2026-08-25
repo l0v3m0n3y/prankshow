@@ -55,11 +55,11 @@ public class Prankshow{
     }
 
     public func getPost(postId: Int) async throws -> Any {
-        try await fetchJSON(from: "\(api)/post/get?id=\(postId)")
+        return try await fetchJSON(from: "\(api)/post/get?id=\(postId)")
     }
 
     public func getPostList(page: Int) async throws -> Any {
-        try await fetchJSON(from: "\(api)/posts/get?page=\(page)")
+        return try await fetchJSON(from: "\(api)/posts/get?page=\(page)")
     }
 
     public func searchPrank(query: String) async throws -> Any {=
@@ -68,27 +68,27 @@ public class Prankshow{
             "query": query,
             "by": "name"
         ]
-        try await fetchJSON(from: "\(api)/banda/pranks",queryParameters: parameters)
+        return try await fetchJSON(from: "\(api)/banda/pranks",queryParameters: parameters)
     }
 
     public func getPrankList(page: Int) async throws -> Any {
-        try await fetchJSON(from: "\(api)/banda/pranks?page=\(page)")
+        return try await fetchJSON(from: "\(api)/banda/pranks?page=\(page)")
     }
 
     public func getFilters() async throws -> Any {
-        try await fetchJSON(from: "\(api)/filters")
+        return try await fetchJSON(from: "\(api)/filters")
     }
 
 
     public func loadData() async throws -> Any {
-        try await fetchJSON(from: "\(api)/load_data")
+        return try await fetchJSON(from: "\(api)/load_data")
     }
 
     public func loadMainData() async throws -> Any {
-        try await fetchJSON(from: "\(api)/loadData/main")
+        return try await fetchJSON(from: "\(api)/loadData/main")
     }
 
     public func getPrankLink(prankId: Int) async throws -> Any {
-        try await fetchJSON(from: "\(api)/pranks/getLink?id=\(prankId)")
+        return try await fetchJSON(from: "\(api)/pranks/getLink?id=\(prankId)")
     }
 }
